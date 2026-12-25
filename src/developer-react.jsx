@@ -1,0 +1,35 @@
+import React, {useEffect} from 'react';
+import {createRoot} from 'react-dom/client';
+import {Avatar, Button, Card, Checkbox, CloseButton, Description, Form, Input, Label, Link, Skeleton, TextField} from '@heroui/react';
+import {ArrowLeft, BookOpen, Code, LayoutSideContent as Dashboard, Key, LayoutCells, Person, Plus, TrashBin} from '@gravity-ui/icons';
+import {authorizedFetch} from './appwrite-client.js';
+
+const views = [
+  ['overview', 'Overview', Dashboard], ['projects', 'Projects', LayoutCells], ['users', 'Users', Person],
+  ['logs', 'API logs', Code], ['webhooks', 'Webhooks', Code], ['apiKeys', 'API keys', Key], ['integration', 'Integration', Code]
+];
+
+function Brand() { return <Link className="brand" href="/developers"><span className="brand-mark" />Auereo <span>Developers</span></Link>; }
+function Field({label, description, ...props}) { return <TextField className="portal-hero-field" name={props.name} isRequired={props.required}><Label>{label}</Label><Input fullWidth {...props} />{description && <Description>{description}</Description>}</TextField>; }
+
+function ProjectModal() {
+  return <div id="project-modal" className="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="project-modal-title"><Card className="dialog project-dialog"><CloseButton data-close-project aria-label="Close" /><Card.Header><div><Card.Title id="project-modal-title">Create a project</Card.Title><Card.Description>Register an OAuth application and receive a client ID and secret.</Card.Description></div></Card.Header><Card.Content><Form id="project-form" className="portal-hero-form"><input type="hidden" name="projectId" /><Field label="Project name" name="name" required maxLength={60} placeholder="Acme Workspace" /><Field label="Callback URL" name="redirectUri" type="text" inputMode="url" required placeholder="app.example.com/auth/auereo/callback" description="You can omit https:// and www. Auereo adds HTTPS automatically." /><label id="project-status-field" className="portal-native-select hidden">Status<select name="status"><option value="active">Active</option><option value="paused">Paused</option></select></label><Button type="submit" fullWidth>Save project</Button><div id="project-form-message" aria-live="polite" /></Form><div id="project-manage-actions" className="project-manage-actions hidden"><Button id="rotate-project-secret" variant="secondary"><Key /> Rotate secret</Button><Button id="delete-project" variant="danger"><TrashBin /> Delete project</Button></div></Card.Content></Card></div>;
+}
+function SecretModal() {
+  return <div id="secret-modal" className="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="secret-title"><Card className="dialog secret-dialog"><CloseButton data-close-secret aria-label="Close" /><Card.Header><div><Card.Title id="secret-title">Save your secret now</Card.Title><Card.Description>Store this value in your server environment. Never expose it in browser code.</Card.Description></div></Card.Header><Card.Content><div className="verify-target"><Key /><div><b>Client secret created</b><small>Shown only once</small></div></div><div className="secret-value"><code id="secret-value" /><Button id="copy-secret" variant="ghost" isIconOnly aria-label="Copy secret"><Code /></Button></div><Button data-close-secret fullWidth>I saved the secret</Button></Card.Content></Card></div>;
+}
+function ApiKeyModal() {
+  const scopes = [['projects:read','Projects','Read project configuration'],['users:read','Users','Read authorized users'],['logs:read','Logs','Read API activity']];
+  return <div id="api-key-modal" className="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="api-key-title"><Card className="dialog project-dialog"><CloseButton data-close-api-key aria-label="Close" /><Card.Header><div><Card.Title id="api-key-title">Create an API key</Card.Title><Card.Description>Use scoped keys for server-side access to projects, users, and logs.</Card.Description></div></Card.Header><Card.Content><Form id="api-key-form" className="portal-hero-form"><Field label="Key name" name="name" required maxLength={50} placeholder="Production reporting" /><fieldset className="scope-picker"><legend>Scopes</legend>{scopes.map(([value,title,note], index) => <Checkbox key={value} name="scopes" value={value} defaultSelected={index === 0}><Checkbox.Content><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control><span><b>{title}</b><small>{note}</small></span></Checkbox.Content></Checkbox>)}</fieldset><label className="portal-native-select">Expiration<select name="expiresInDays" defaultValue="90"><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label><Button type="submit" fullWidth>Create secure key</Button><div id="api-key-form-message" aria-live="polite" /></Form></Card.Content></Card></div>;
+}
+
+function DeveloperApp() {
+  useEffect(() => {
+    window.AuereoAuthorizedFetch = authorizedFetch;
+    const script = document.createElement('script'); script.src = '/developer-portal.js'; script.dataset.portalRuntime = 'true'; document.body.append(script);
+    return () => { script.remove(); delete window.AuereoAuthorizedFetch; };
+  }, []);
+  return <><header className="portal-topbar"><Brand /><div className="portal-top-actions"><Button variant="secondary" render={props => <a {...props} href="/docs" />}><BookOpen /> Docs</Button><Link className="portal-avatar-link" href="/profile" aria-label="Open account profile"><Avatar id="portal-avatar" size="sm" color="accent"><Avatar.Fallback>A</Avatar.Fallback></Avatar></Link></div></header><div className="portal-shell"><aside className="portal-sidebar"><div className="portal-account"><Avatar id="portal-account-avatar" size="sm"><Avatar.Fallback>A</Avatar.Fallback></Avatar><div><b id="portal-account-name">Loading…</b><small>Developer workspace</small></div></div><nav aria-label="Developer tools">{views.map(([key,title,Icon]) => <Button key={key} className={key === 'overview' ? 'active' : ''} variant="ghost" data-portal-view={key} aria-current={key === 'overview' ? 'page' : undefined}><Icon />{title}</Button>)}</nav><div className="portal-sidebar-footer"><Link href="/account"><ArrowLeft /> Account dashboard</Link><Link href="/docs"><BookOpen /> API documentation</Link></div></aside><main className="portal-main"><header className="portal-page-head"><div><div className="page-kicker">DEVELOPER PORTAL</div><h1 id="portal-title">Overview</h1><p id="portal-subtitle">Projects, users, and API activity in one place.</p></div><Button id="new-project"><Plus /> New project</Button></header><div id="portal-content" className="portal-content" tabIndex="-1"><div className="skeleton-stack" role="status" aria-label="Loading developer workspace"><Skeleton className="h-36 rounded-2xl" /><Skeleton className="h-64 rounded-2xl" /></div></div></main></div><ProjectModal /><SecretModal /><ApiKeyModal /><div id="portal-toast" aria-live="polite" aria-atomic="true" /></>;
+}
+
+createRoot(document.getElementById('developer-root')).render(<DeveloperApp />);

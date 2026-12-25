@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authorize app — Auereo</title><script src="/theme.js"></script><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/heroui.css"></head>
+<body class="standalone-auth-page">
+  <main class="dialog consent-dialog">
+    <div class="dialog-brand"><span class="brand-mark"></span>Auereo</div>
+    <div id="consent-app-icon" class="consent-app">A</div>
+    <div id="consent-app-label" class="eyebrow">APPLICATION</div>
+    <h2 id="consent-heading">An application wants access to your account</h2>
+    <p>Choose what this app can access. You can remove access later from Connected apps.</p>
+    <div class="consent-account"><span id="consent-avatar" class="user-avatar">A</span><div><b id="consent-name">Checking your account…</b><small id="consent-email"></small></div></div>
+    <div class="permission-list">
+      <div class="permission" data-scope="profile"><span class="material-symbols-rounded">person</span><div><b>See your basic profile</b><small>Your name and unique Auereo account identifier.</small></div></div>
+      <div class="permission" data-scope="email"><span class="material-symbols-rounded">alternate_email</span><div><b>See your verified email</b><small>Your email address and verification status.</small></div></div>
+    </div>
+    <p class="consent-note">This authorization uses a short-lived, single-use code. Auereo never shares your password.</p>
+    <div class="consent-actions"><button id="deny" class="secondary-button">Cancel</button><button id="allow" class="primary-button">Continue securely</button></div>
+  </main>
+  <script type="module" src="/build/authorize.js"></script>
+</body>
+</html>

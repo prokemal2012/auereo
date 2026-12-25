@@ -1,0 +1,41 @@
+{
+  "projectId": "6b2ebf4b00153a2d41f7",
+  "projectName": "Auereo",
+  "endpoint": "https://fra.cloud.appwrite.io/v1",
+  "settings": {
+    "services": {"account": true, "databases": true, "sites": true},
+    "protocols": {"rest": true, "graphql": false, "websocket": false},
+    "auth": {
+      "methods": {"jwt": true, "phone": false, "invites": false, "anonymous": false, "email-otp": false, "magic-url": false, "email-password": true},
+      "security": {"duration": 2592000, "limit": 5000, "sessionsLimit": 10, "passwordHistory": 4, "passwordDictionary": true, "personalDataCheck": true, "sessionAlerts": true}
+    }
+  },
+  "sites": [{
+    "$id": "auereo-web",
+    "name": "Auereo",
+    "path": ".",
+    "framework": "other",
+    "adapter": "static",
+    "buildRuntime": "node-22",
+    "installCommand": "npm ci",
+    "buildCommand": "npm run build",
+    "startCommand": "bash helpers/server.sh",
+    "outputDirectory": "public",
+    "logging": true,
+    "timeout": 30,
+    "deploymentRetention": 0,
+    "providerSilentMode": false,
+    "buildSpecification": "s-2vcpu-2gb",
+    "runtimeSpecification": "s-0.5vcpu-512mb",
+    "vars": {
+      "NODE_ENV": "production",
+      "PUBLIC_ORIGIN": "https://auereo.xyz",
+      "APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
+      "APPWRITE_PROJECT_ID": "6b2ebf4b00153a2d41f7",
+      "APPWRITE_AUTH_ENABLED": "true",
+      "APPWRITE_DATABASE_ID": "auereo",
+      "APPWRITE_STORE_TABLE_ID": "auereo_store",
+      "AUEREO_STORAGE": "appwrite"
+    }
+  }]
+}

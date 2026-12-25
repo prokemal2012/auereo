@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authorization complete — Auereo</title><script src="/theme.js"></script><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/heroui.css"></head>
+<body class="standalone-auth-page"><main class="dialog callback-dialog"><div class="dialog-brand"><span class="brand-mark"></span>Auereo</div><div class="verify-target"><span class="material-symbols-rounded">check</span><div><b>Authorization complete</b><small>Your app received an authorization code.</small></div></div><h2>Connection approved</h2><p>Your backend can now exchange this short-lived code for an access token.</p><div id="result" class="notice callback-code"></div><a class="form-submit callback-link" href="/developers">Back to developer portal</a></main><script>const p=new URLSearchParams(location.search);const result=document.querySelector('#result');result.textContent=p.has('code')?'code='+p.get('code'):'Authorization was not completed.';result.setAttribute('role',p.has('code')?'status':'alert');</script></body>
+</html>

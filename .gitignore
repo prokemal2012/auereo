@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+data/
+node_modules/
+*.log
+*.zip
+.DS_Store
+auereo-deploy.*/
+auereo-site.*/
+public/build/
+public/heroui.css
+public/*/index.html
+public/*-react.js

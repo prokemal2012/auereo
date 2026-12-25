@@ -1,0 +1,35 @@
+{
+  "name": "auereo-id",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build:ui": "tailwindcss -i src/heroui.css -o public/heroui.css --minify && esbuild --define:process.env.AUEREO_API_ORIGIN=\\\"${AUEREO_API_ORIGIN:-}\\\" src/auth-react.jsx src/account-react.jsx src/landing-react.jsx src/dashboard-react.jsx src/developer-react.jsx src/info-react.jsx src/authorize.js --bundle --minify --format=esm --splitting --outdir=public/build --chunk-names=chunks/[name]-[hash]",
+    "build": "npm run build:ui && node scripts/create-clean-routes.js && node scripts/validate-build.js",
+    "appwrite:restore": "bash scripts/restore-appwrite.sh",
+    "appwrite:setup": "node scripts/setup-appwrite.js",
+    "test:auth": "node scripts/smoke-auth.js",
+    "check:db": "node scripts/check-database.js"
+  },
+  "dependencies": {
+    "@gravity-ui/icons": "^2.21.0",
+    "@heroui/react": "^3.2.3",
+    "@heroui/styles": "^3.2.3",
+    "@tailwindcss/cli": "^4.3.3",
+    "appwrite": "^26.2.0",
+    "esbuild": "^0.28.1",
+    "mysql2": "^3.14.3",
+    "node-appwrite": "^27.1.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "heroui-cli": "^3.0.4"
+  }
+}

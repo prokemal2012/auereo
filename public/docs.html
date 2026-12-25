@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Integrate Sign in with Auereo using OAuth 2.0."><title>Auereo for Developers</title><script src="/theme.js"></script><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/heroui.css"></head>
+<body class="developer-body">
+  <header class="dev-topbar"><a class="brand" href="/"><span class="brand-mark"></span>Auereo <span class="developer-label">Developers</span></a><nav><a href="#docs">Docs</a><a href="#endpoints">API reference</a><a class="primary-button" href="/developers">Developer portal</a></nav></header>
+  <div class="dev-layout">
+    <aside class="dev-sidebar">
+      <small>GET STARTED</small>
+      <a class="active" href="#overview"><span class="material-symbols-rounded">rocket_launch</span>Overview</a>
+      <a href="#button-builder"><span class="material-symbols-rounded">smart_button</span>Button builder</a>
+      <a href="#quickstart"><span class="material-symbols-rounded">code</span>Quickstart</a>
+      <small>PROTOCOL</small>
+      <a href="#oauth"><span class="material-symbols-rounded">key</span>OAuth 2.0</a>
+      <a href="#endpoints"><span class="material-symbols-rounded">hub</span>Endpoints</a>
+      <a href="#management"><span class="material-symbols-rounded">admin_panel_settings</span>Management API</a>
+      <a href="#security"><span class="material-symbols-rounded">shield_lock</span>Security</a>
+    </aside>
+    <main class="dev-main">
+      <section id="overview" class="dev-hero"><div class="eyebrow">AUEREO SSO PLATFORM</div><h1>One button.<br>Verified users.</h1><p>Add “Continue with Auereo” to any website with a standards-based OAuth authorization-code flow. Auereo handles consent, verified email claims, sessions, and account security.</p><div class="dev-pills"><span class="dev-pill">OAuth 2.0</span><span class="dev-pill">Authorization code</span><span class="dev-pill">OpenID scopes</span><span class="dev-pill">Mobile ready</span></div></section>
+
+      <section id="button-builder" class="dev-section"><div class="eyebrow">BUTTON SYSTEM</div><h2>Build your Auereo button</h2><p>Choose a supported presentation. The generated Web Component stays visually consistent and handles the authorization redirect for you.</p>
+        <div class="button-builder">
+          <div class="builder-controls">
+            <label>THEME</label><select id="button-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+            <label>LABEL</label><select id="button-label"><option value="Continue with Auereo">Continue with Auereo</option><option value="Sign in with Auereo">Sign in with Auereo</option><option value="Sign up with Auereo">Sign up with Auereo</option></select>
+            <label>WIDTH</label><select id="button-width"><option value="auto">Fit content</option><option value="280">280px</option><option value="320">320px</option></select>
+            <label>CLIENT ID</label><input id="client-id" value="auereo_dashboard">
+          </div>
+          <div class="builder-preview"><button id="button-preview" class="sso-preview-button"><span class="brand-mark"></span><span>Continue with Auereo</span></button></div>
+        </div>
+        <div class="code-block"><button class="copy-button" data-copy="button-code">Copy</button><pre id="button-code"></pre></div>
+      </section>
+
+      <section id="quickstart" class="dev-section"><div class="eyebrow">QUICKSTART</div><h2>Integrate in three steps</h2><p>The hosted component works in plain HTML, React, Vue, and any framework that supports Web Components.</p>
+        <div class="integration-steps"><article class="integration-step"><span>01</span><h3>Load the component</h3><p>Add Auereo’s small client script before the closing body tag.</p></article><article class="integration-step"><span>02</span><h3>Place the button</h3><p>Configure your client ID, redirect URI, scopes, theme, and label.</p></article><article class="integration-step"><span>03</span><h3>Exchange the code</h3><p>Send the returned code from your server to the token endpoint.</p></article></div>
+        <div class="code-block"><button class="copy-button" data-copy="quick-code">Copy</button><pre id="quick-code"></pre></div>
+      </section>
+
+      <section id="oauth" class="dev-section"><div class="eyebrow">AUTHORIZATION FLOW</div><h2>Familiar, secure consent</h2><p>Auereo uses short-lived authorization codes, exact redirect matching, state verification, and optional PKCE S256. Successful exchanges return a one-hour access token and a rotating refresh token.</p>
+        <div class="code-block"><button class="copy-button" data-copy="oauth-code">Copy</button><pre id="oauth-code">GET /api/oauth/authorize
+  ?client_id=auereo_dashboard
+  &redirect_uri={YOUR_CALLBACK}
+  &response_type=code
+  &scope=openid profile email
+  &state={RANDOM_CSRF_VALUE}
+  &code_challenge={S256_CHALLENGE}
+  &code_challenge_method=S256</pre></div>
+      </section>
+
+      <section id="endpoints" class="dev-section"><div class="eyebrow">API REFERENCE</div><h2>Core endpoints</h2><p>All responses use JSON. Token and user-info requests should be made from your backend.</p>
+        <table class="api-table"><thead><tr><th>ENDPOINT</th><th>METHOD</th><th>PURPOSE</th></tr></thead><tbody>
+          <tr><td>/api/oauth/authorize</td><td><span class="method">GET</span></td><td>Start authorization and consent</td></tr>
+          <tr><td>/api/oauth/token</td><td><span class="method">POST</span></td><td>Exchange a code or rotate a refresh token</td></tr>
+          <tr><td>/api/oauth/userinfo</td><td><span class="method">GET</span></td><td>Retrieve verified identity claims</td></tr>
+          <tr><td>/api/oauth/revoke</td><td><span class="method">POST</span></td><td>Revoke access or refresh tokens</td></tr>
+          <tr><td>/api/oauth/introspect</td><td><span class="method">POST</span></td><td>Inspect token validity and scopes</td></tr>
+          <tr><td>/.well-known/openid-configuration</td><td><span class="method">GET</span></td><td>Discover Auereo endpoints</td></tr>
+          <tr><td>/api/sso/config</td><td><span class="method">GET</span></td><td>Button and SDK configuration</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="management" class="dev-section"><div class="eyebrow">MANAGEMENT API</div><h2>Operate Auereo from your backend</h2><p>Create a scoped, expiring key in the Developer Portal and send it as a Bearer token. Read access is separated across projects, authorized users, and API logs.</p>
+        <table class="api-table"><thead><tr><th>ENDPOINT</th><th>SCOPE</th><th>PURPOSE</th></tr></thead><tbody><tr><td>/api/v1/projects</td><td>projects:read</td><td>List owned OAuth projects</td></tr><tr><td>/api/v1/users</td><td>users:read</td><td>List project authorizations</td></tr><tr><td>/api/v1/logs</td><td>logs:read</td><td>Inspect recent project activity</td></tr><tr><td>/api/v1/health</td><td>Public</td><td>Check service health and version</td></tr></tbody></table>
+        <div class="code-block"><button class="copy-button" data-copy="management-code">Copy</button><pre id="management-code">curl "/api/v1/projects" \
+  -H "Authorization: Bearer $AUEREO_API_KEY"</pre></div>
+      </section>
+
+      <section id="security" class="dev-section"><div class="eyebrow">INTEGRATION SECURITY</div><h2>Production checklist</h2><p>Use exact HTTPS redirects, PKCE S256, and a fresh state value. Exchange codes only on your backend, rotate refresh tokens, revoke compromised credentials, keep secrets out of browser code, and request the minimum scopes your product needs.</p><a class="secondary-button" href="/.well-known/openid-configuration" style="display:inline-flex;margin-top:15px">View discovery document</a></section>
+    </main>
+  </div>
+  <script src="/developers.js"></script>
+</body></html>
