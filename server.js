@@ -343,6 +343,8 @@ const validCsrf = req => csrfToken(req) && timingSafeEqual(Buffer.from(sha(csrfT
 const requireCsrf = (req, res) => {
   const origin = req.headers.origin;
   const crossSite = req.headers['sec-fetch-site'] === 'cross-site';
+  // The Function uses a separate domain and authenticates via JWT, not cookies.
+  if (req.appwriteUser && origin && ['https://auereo.xyz', 'https://developer.auereo.xyz'].includes(origin)) return true;
   if (req.appwriteUser && !crossSite && (!origin || origin.replace(/\/+$/, '') === requestOrigin(req))) return true;
   if (!validCsrf(req) || crossSite || (origin && origin.replace(/\/+$/, '') !== requestOrigin(req))) {
     json(res, 403, { error: 'Security check failed. Refresh and try again.' });

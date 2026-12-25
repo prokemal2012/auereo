@@ -57,9 +57,11 @@ export default async ({req, res, error}) => {
     'Cross-Origin-Resource-Policy': 'cross-origin'
   } : {};
 
-  if (req.method === 'OPTIONS') return res.empty(204, cors);
   if (origin && !allowedOrigin(origin)) return res.json({error: 'Origin not allowed.'}, 403, cors);
+  // Appwrite's empty response helper drops custom headers.
+  if (req.method === 'OPTIONS') return res.text('', 204, cors);
 
+  process.env.PUBLIC_ORIGIN ||= SITE_ORIGIN;
   process.env.AUEREO_STORAGE = 'appwrite';
   process.env.APPWRITE_API_KEY ||= process.env.APPWRITE_FUNCTION_API_KEY || req.headers?.['x-appwrite-key'] || '';
   try {
