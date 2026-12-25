@@ -13,11 +13,11 @@ const query = new URLSearchParams(location.search);
 const callbackUserId = query.get('userId') || '';
 const callbackSecret = query.get('secret') || '';
 const authPage = document.body.dataset.authView || '';
-const isRecoveryCallback = Boolean((query.has('recovery') || location.pathname.endsWith('/reset-password')) && callbackUserId && callbackSecret);
-const isVerificationCallback = Boolean((query.has('verify') || location.pathname.endsWith('/verify')) && callbackUserId && callbackSecret);
+const isRecoveryCallback = Boolean((query.has('recovery') || authPage === 'reset') && callbackUserId && callbackSecret);
+const isVerificationCallback = Boolean((query.has('verify') || authPage === 'verify') && callbackUserId && callbackSecret);
 const authOrigin = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : 'https://auereo.xyz';
-const verificationUrl = () => `${authOrigin}/verify`;
-const recoveryUrl = () => `${authOrigin}/reset-password?recovery=1`;
+const verificationUrl = () => `${authOrigin}/verify/`;
+const recoveryUrl = () => `${authOrigin}/reset-password/?recovery=1`;
 const returnTo = () => {
   const value = new URLSearchParams(location.search).get('return_to');
   return value?.startsWith('/') && !value.startsWith('//') ? value : '/account';
@@ -71,7 +71,7 @@ function SecurityTags() {
 }
 
 function AuthApp() {
-  const initialView = isRecoveryCallback ? 'reset' : isVerificationCallback ? 'verify' : authPage || (query.has('signup') ? 'register' : 'login');
+  const initialView = isRecoveryCallback ? 'reset' : isVerificationCallback ? 'verify' : authPage === 'reset' ? 'forgot' : authPage || (query.has('signup') ? 'register' : 'login');
   const overlay = useOverlayState({defaultOpen: Boolean(authPage || isRecoveryCallback || isVerificationCallback || query.has('signin') || query.has('signup'))});
   const [view, setView] = useState(initialView);
   const [email, setEmail] = useState('');
@@ -153,8 +153,15 @@ function AuthApp() {
   const login = event => run(async () => {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
-    await account.createEmailPasswordSession({email: values.email.trim(), password: values.password});
-    const user = await account.get();
+    let user = await account.get().catch(error => {
+      if (error.code !== 401) throw error;
+      return null;
+    });
+    if (!user || user.email.toLowerCase() !== values.email.trim().toLowerCase()) {
+      if (user) await account.deleteSession({sessionId: 'current'});
+      await account.createEmailPasswordSession({email: values.email.trim(), password: values.password});
+      user = await account.get();
+    }
     clearAppwriteJWT();
     if (!user.emailVerification) {
       setEmail(user.email); setView('verify');
@@ -165,6 +172,20 @@ function AuthApp() {
     location.href = returnTo();
   });
   const resend = () => run(async () => {
+    const user = await account.get().catch(error => {
+      if (error.code !== 401) throw error;
+      return null;
+    });
+    if (!user) {
+      switchView('login');
+      setFeedback({message: 'Sign in to receive a fresh verification link.', status: 'accent'});
+      return;
+    }
+    if (user.emailVerification) {
+      setView('complete');
+      return;
+    }
+    setEmail(user.email);
     await account.createEmailVerification({url: verificationUrl()});
     toast.success('New verification link sent');
   });
@@ -206,7 +227,8 @@ function AuthApp() {
   </Form> : view === 'verify' ? <div className="auth-form auth-verify-link">
     <Alert status="accent"><Alert.Indicator><Envelope /></Alert.Indicator><Alert.Content><Alert.Title>Check your inbox</Alert.Title><Alert.Description>{email || 'Open the secure Appwrite verification link to continue.'}</Alert.Description></Alert.Content></Alert>
     <p>Email verification links are single-purpose and expire automatically. You can safely close this window after opening the link.</p>
-    {!isVerificationCallback && <Button variant="secondary" fullWidth onPress={resend} isDisabled={busy}>{busy ? 'Sending…' : 'Send a new verification link'}</Button>}
+    <Button variant="secondary" fullWidth onPress={resend} isDisabled={busy}>{busy ? 'Sending…' : 'Send a new verification link'}</Button>
+    <Button variant="ghost" onPress={() => switchView('login')}>Back to sign in</Button>
   </div> : view === 'complete' ? <div className="auth-complete"><Avatar size="lg" color="success"><Avatar.Fallback><Check /></Avatar.Fallback></Avatar><p>Email verified. Your Auereo ID is ready.</p><Button variant="primary" fullWidth onPress={() => switchView('login')}>Continue to sign in</Button></div> : view === 'forgot' ? <Form onSubmit={forgot} className="auth-form">
     <Fieldset><Fieldset.Legend>Account recovery</Fieldset.Legend><Fieldset.Group><Field label="Verified email" name="email" type="email" autoComplete="email" required /></Fieldset.Group><Fieldset.Actions><Button type="submit" variant="primary" fullWidth isDisabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</Button></Fieldset.Actions></Fieldset>
     <Button variant="ghost" fullWidth onPress={() => switchView('login')}>Back to sign in</Button>
